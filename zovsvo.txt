@@ -1,0 +1,53 @@
+def add_item(cart: dict, name: str, price: float) -> None:
+    """Добавляет товар с указанной ценой в корзину."""
+    if price < 0:
+        print("Ошибка: цена не может быть отрицательной.")
+        return
+
+    cart[name] = price
+    print(f"Товар '{name}' (цена: {price} руб.) добавлен в корзину.")
+
+
+def remove_item(cart: dict, name: str) -> None:
+    """Удаляет товар из корзины по его названию."""
+    if name in cart:
+        del cart[name]
+        print(f"Товар '{name}' удалён из корзины.")
+    else:
+        print(f"Товар '{name}' не найден в корзине.")
+
+
+def show_cart(cart: dict) -> None:
+    """Выводит все товары из корзины и их общую стоимость."""
+    if not cart:
+        print("Корзина пуста.")
+        return
+
+    print("\n--- Содержимое корзины ---")
+    for name, price in cart.items():
+        print(f"- {name}: {price} руб.")
+
+    total = sum(cart.values())
+    print(f"Итого: {total} руб.")
+    print("--------------------------\n")
+
+
+# Пример использования функций
+if __name__ == "__main__":
+    # Инициализация пустой корзины в виде словаря
+    shopping_cart = {}
+
+    # 1. Добавление товаров
+    add_item(shopping_cart, "Яблоки", 120.50)
+    add_item(shopping_cart, "Хлеб", 45.00)
+    add_item(shopping_cart, "Молоко", 89.90)
+
+    # 2. Вывод всех товаров
+    show_cart(shopping_cart)
+
+    # 3. Удаление товара
+    remove_item(shopping_cart, "Хлеб")
+    remove_item(shopping_cart, "Сыр")  # Проверка удаления несуществующего товара
+
+    # 4. Повторный вывод после удаления
+    show_cart(shopping_cart)
