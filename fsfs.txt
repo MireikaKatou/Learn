@@ -1,0 +1,115 @@
+def add_item(cart: dict, warehouses: dict, name: str, price: float) -> None:
+    """Проверяет наличие товара на складах, списывает 1 шт. и добавляет в корзину."""
+    if price < 0:
+        print("Ошибка: цена не может быть отрицательной.")
+        return
+
+    # Ищем товар на складах (нужно количество > 0)
+    found_warehouse = None
+    for wh_name, stock in warehouses.items():
+        if stock.get(name, 0) > 0:
+            found_warehouse = wh_name
+            break
+
+    if not found_warehouse:
+        print(f"Товара '{name}' нет в наличии ни на одном складе.")
+        return
+
+    # Списываем 1 единицу со склада
+    warehouses[found_warehouse][name] -= 1
+
+    # Добавляем в корзину (учитываем количество, если товар уже там)
+    if name in cart:
+        cart[name]["quantity"] += 1
+        cart[name]["price"] = price  # Обновляем цену при необходимости
+    else:
+        cart[name] = {"price": price, "quantity": 1}
+
+    print(
+        f"Товар '{name}' (1 шт., цена: {price} руб.) взят со склада '{found_warehouse}' и добавлен в корзину."
+    )
+
+
+def remove_item(cart: dict, warehouses: dict, name: str) -> None:
+    """Удаляет товар из корзины и возвращает его на первый доступный склад."""
+    if name not in cart:
+        print(f"Товар '{name}' не найден в корзине.")
+        return
+
+    # Возвращаем товар на склад, где он числится в ассортименте (или на первый попавшийся)
+    target_wh = next(iter(warehouses))
+    for wh_name, stock in warehouses.items():
+        if name in stock:
+            target_wh = wh_name
+            break
+
+    warehouses[target_wh][name] = warehouses[target_wh].get(name, 0) + 1
+
+    # Уменьшаем количество в корзине или удаляем позицию полностью
+    if cart[name]["quantity"] > 1:
+        cart[name]["quantity"] -= 1
+    else:
+        del cart[name]
+
+    print(
+        f"Товар '{name}' (1 шт.) удалён из корзины и возвращён на склад '{target_wh}'."
+    )
+
+
+def show_cart(cart: dict) -> None:
+    """Выводит все товары из корзины, их количество и общую стоимость."""
+    if not cart:
+        print("\nКорзина пуста.\n")
+        return
+
+    print("\n--- Содержимое корзины ---")
+    total = 0.0
+    for name, info in cart.items():
+        item_total = info["price"] * info["quantity"]
+        total += item_total
+        print(
+            f"- {name}: {info['quantity']} шт. × {info['price']} руб. = {item_total} руб."
+        )
+
+    print(f"Итого: {total} руб.")
+    print("--------------------------\n")
+
+
+def show_warehouses(warehouses: dict) -> None:
+    """Выводит актуальные остатки на всех складах."""
+    print("--- Остатки на складах ---")
+    for wh_name, stock in warehouses.items():
+        items_str = ", ".join(f"{k}: {v} шт." for k, v in stock.items())
+        print(f"{wh_name}: {items_str if items_str else 'пусто'}")
+    print("--------------------------\n")
+
+
+# Пример работы программы
+if __name__ == "__main__":
+    # Инициализация складов и пустой корзины
+    warehouses_db = {
+        "Центральный склад": {"Яблоки": 2, "Молоко": 1},
+        "Южный склад": {"Яблоки": 3, "Хлеб": 1},
+    }
+    shopping_cart = {}
+
+    show_warehouses(warehouses_db)
+
+    # 1. Добавление товаров
+    add_item(shopping_cart, warehouses_db, "Хлеб", 45.00)
+    add_item(
+        shopping_cart, warehouses_db, "Хлеб", 45.00
+    )  # Попытка взять второй (на складе был 1)
+    add_item(shopping_cart, warehouses_db, "Яблоки", 120.50)
+    add_item(shopping_cart, warehouses_db, "Яблоки", 120.50)
+    add_item(shopping_cart, warehouses_db, "Сыр", 350.00)  # Товара нет на складах
+
+    # 2. Проверка состояния корзины и складов
+    show_cart(shopping_cart)
+    show_warehouses(warehouses_db)
+
+    # 3. Удаление одного яблока из корзины (возврат на склад)
+    remove_item(shopping_cart, warehouses_db, "Яблоки")
+
+    show_cart(shopping_cart)
+    show_warehouses(warehouses_db)
