@@ -1,0 +1,46 @@
+# 1. Список промо-кодов в формате словаря: {код: размер_скидки_в_процентах}
+PROMO_CODES = {
+    "SALE10": 10,
+    "SUMMER25": 25,
+    "VIP50": 50
+}
+
+# Пример структуры вашей корзины (можно заменить на вашу переменную)
+cart = [
+    {"name": "Ноутбук", "price": 50000, "quantity": 1},
+    {"name": "Мышь", "price": 1500, "quantity": 2}
+]
+
+# 2. Функция применения скидки ко всей корзине
+def apply_sale(cart, promo_code):
+    # Приводим введенный код к верхнему регистру и убираем лишние пробелы
+    code = promo_code.strip().upper()
+    
+    # Проверяем, есть ли промо-код в базе
+    if code in PROMO_CODES:
+        discount_percent = PROMO_CODES[code]
+        discount_multiplier = (100 - discount_percent) / 100
+        
+        # Применяем скидку к каждому товару в корзине
+        for item in cart:
+            item["price"] = round(item["price"] * discount_multiplier, 2)
+            
+        print(f"Промо-код '{code}' успешно применен! Ваша скидка: {discount_percent}%.")
+        return True
+    else:
+        print(f"Ошибка: промо-код '{promo_code}' недействителен.")
+        return False
+
+# --- Пример использования ---
+
+# Считаем сумму до скидки
+total_before = sum(item["price"] * item["quantity"] for item in cart)
+print(f"Сумма до скидки: {total_before} руб.")
+
+# Пользователь вводит промо-код
+user_input = input("Введите промо-код: ")
+apply_sale(cart, user_input)
+
+# Считаем сумму после скидки
+total_after = sum(item["price"] * item["quantity"] for item in cart)
+print(f"Итоговая сумма к оплате: {total_after} руб.")
