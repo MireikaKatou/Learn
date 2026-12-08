@@ -1,0 +1,16 @@
+def add_to_cart(product_name):
+    # Ищем склад с товаром
+    selected_warehouse = None
+    for warehouse in warehouses:
+        if warehouse["quantity"] > 0:
+            selected_warehouse = warehouse
+            warehouse["quantity"] -= 1  # Забираем одну единицу
+            break  # Берём первую подходящую позицию
+
+    # Проверяем, взяли ли мы товар
+    if selected_warehouse is None:
+        print(f"Товар '{product_name}' отсутствует на складах.")
+        return False  # Или иначе: не добавлять в корзину
+    else:
+        print(f"Товар '{product_name}' добавлен в корзину. Остаток на складе {selected_warehouse['name']}: {selected_warehouse['quantity'] + 1}")
+        return True
